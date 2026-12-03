@@ -19,76 +19,102 @@
       background: #faf7ed;
       color: #354436;
       font-family: system-ui, sans-serif;
-      padding: 24px;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     .card {
+      position: relative;
+      z-index: 2;
       text-align: center;
-      max-width: 480px;
-      padding: 48px 24px;
+      max-width: 500px;
+      padding: 32px;
+      animation: appear 1.5s ease-out;
     }
 
-    svg {
-      width: 125px;
+    .main-lemon {
+      font-size: 85px;
+      display: inline-block;
       animation: bob 3s ease-in-out infinite;
     }
 
     h1 {
-      font-size: clamp(30px, 7vw, 46px);
+      font-size: clamp(32px, 8vw, 52px);
       letter-spacing: -1.5px;
-      margin: 22px 0;
+      margin: 20px 0;
     }
 
     p {
       font-size: 18px;
-      line-height: 1.7;
+      line-height: 1.8;
+      margin: 12px 0;
     }
 
-    button {
-      margin-top: 22px;
-      background: #e9cf69;
-      color: #354436;
-      border: none;
-      border-radius: 30px;
-      padding: 13px 24px;
-      font: inherit;
-      cursor: pointer;
-      transition: transform 0.2s;
-    }
-
-    button:hover {
-      transform: scale(1.08);
-    }
-
-    .confetti {
+    .lemons {
       position: fixed;
-      top: -20px;
+      inset: 0;
+      overflow: hidden;
       pointer-events: none;
-      animation: fall 2.5s ease-in forwards;
+      z-index: 0;
     }
 
-    @keyframes fall {
-      to {
-        transform: translate(var(--x), 110vh)
-                   rotate(540deg);
+    .lemon {
+      position: absolute;
+      bottom: -100px;
+      opacity: 0;
+      user-select: none;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 0;
+      }
+
+      15% {
+        opacity: 0.45;
+      }
+
+      85% {
+        opacity: 0.45;
+      }
+
+      100% {
+        transform: translate(var(--drift), -125vh)
+                   rotate(360deg);
         opacity: 0;
       }
     }
 
     @keyframes bob {
+      0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+      }
+
       50% {
-        transform: translateY(-7px);
+        transform: translateY(-12px) rotate(8deg);
+      }
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      svg {
-        animation: none;
+      .lemon {
+        display: none;
       }
 
-      .confetti {
-        display: none;
+      .main-lemon, .card {
+        animation: none;
       }
     }
   </style>
@@ -96,30 +122,11 @@
 
 <body>
 
+  <div class="lemons" aria-hidden="true"></div>
+
   <main class="card">
 
-    <svg viewBox="0 0 160 130"
-         role="img"
-         aria-label="Λεμόνι">
-
-      <path
-        d="M80 35Q95 0 140 10Q123 40 80 35"
-        fill="#81976a"/>
-
-      <path
-        d="M15 78Q20 35 77 33Q130 30 145 75
-           L154 83 145 91Q130 124 78 124
-           Q24 124 15 90L5 83Z"
-        fill="#f1d46b"/>
-
-      <path
-        d="M33 67Q48 47 72 48"
-        stroke="#fff1b1"
-        stroke-width="6"
-        fill="none"
-        stroke-linecap="round"/>
-
-    </svg>
+    <div class="main-lemon">🍋</div>
 
     <h1>Χρόνια πολλάαα!</h1>
 
@@ -133,43 +140,36 @@
       και ό,τι επιθυμείς! 🥳
     </p>
 
-    <button id="party" aria-label="Κομφετί">
-      🎉
-    </button>
-
   </main>
 
   <script>
-    document.getElementById("party").onclick = () => {
+    const container = document.querySelector(".lemons");
 
-      for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 25; i++) {
 
-        const e = document.createElement("span");
+      const lemon = document.createElement("span");
 
-        e.className = "confetti";
-        e.textContent = ["✦", "●", "▪"][i % 3];
+      lemon.className = "lemon";
+      lemon.textContent = "🍋";
 
-        e.style.left = Math.random() * 100 + "vw";
+      lemon.style.left = Math.random() * 100 + "%";
 
-        e.style.color = [
-          "#e9bd42",
-          "#81976a",
-          "#e5a89a"
-        ][i % 3];
+      lemon.style.fontSize =
+        (20 + Math.random() * 35) + "px";
 
-        e.style.setProperty(
-          "--x",
-          (Math.random() * 180 - 90) + "px"
-        );
+      lemon.style.animationDuration =
+        (10 + Math.random() * 12) + "s";
 
-        e.style.animationDelay =
-          Math.random() * 0.5 + "s";
+      lemon.style.animationDelay =
+        (-Math.random() * 22) + "s";
 
-        document.body.append(e);
+      lemon.style.setProperty(
+        "--drift",
+        (Math.random() * 160 - 80) + "px"
+      );
 
-        setTimeout(() => e.remove(), 3100);
-      }
-    };
+      container.appendChild(lemon);
+    }
   </script>
 
 </body>
